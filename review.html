@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>口コミ投稿のお願い | 山しのぶ</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500;600&family=Noto+Sans+JP:wght@300;400;500&display=swap');
+
+  :root {
+    --ink: #1c1a17;
+    --mist: #f5f0e8;
+    --moss: #2d4a3e;
+    --bark: #8b7355;
+    --stone: #9e9890;
+    --paper: #faf7f2;
+    --fog: #ede8df;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Noto Sans JP', sans-serif;
+    background: var(--mist);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 1.25rem;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* 背景テクスチャ */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(ellipse at 20% 20%, rgba(45,74,62,0.06) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 80%, rgba(139,115,85,0.05) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .wrap {
+    width: 100%;
+    max-width: 480px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ヘッダー */
+  .header {
+    text-align: center;
+    margin-bottom: 2rem;
+  }
+
+  .inn-name {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 11px;
+    letter-spacing: 0.25em;
+    color: var(--bark);
+    margin-bottom: 0.75rem;
+  }
+
+  .header h1 {
+    font-family: 'Shippori Mincho', serif;
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--ink);
+    line-height: 1.6;
+    margin-bottom: 0.5rem;
+  }
+
+  .header p {
+    font-size: 12px;
+    color: var(--stone);
+    line-height: 1.8;
+  }
+
+  /* メインカード */
+  .card {
+    background: var(--paper);
+    border-radius: 2px;
+    border: 1px solid var(--fog);
+    overflow: hidden;
+    box-shadow: 0 2px 24px rgba(28,26,23,0.06), 0 1px 4px rgba(28,26,23,0.04);
+  }
+
+  .card-header {
+    background: var(--ink);
+    padding: 1.25rem 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .card-header svg {
+    opacity: 0.6;
+    flex-shrink: 0;
+  }
+
+  .card-header p {
+    font-size: 12px;
+    color: var(--mist);
+    opacity: 0.7;
+    line-height: 1.6;
+  }
+
+  .card-body {
+    padding: 1.5rem;
+  }
+
+  /* 口コミテキストエリア */
+  .review-label {
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: var(--stone);
+    margin-bottom: 0.75rem;
+  }
+
+  .review-box {
+    background: var(--mist);
+    border: 1px solid var(--fog);
+    border-radius: 2px;
+    padding: 1.25rem;
+    margin-bottom: 1.25rem;
+    min-height: 120px;
+    position: relative;
+  }
+
+  .review-text {
+    font-size: 14px;
+    color: var(--ink);
+    line-height: 2;
+    white-space: pre-wrap;
+    font-family: 'Noto Sans JP', sans-serif;
+    font-weight: 300;
+  }
+
+  /* デフォルトテキスト（URLパラメータなし時） */
+  .default-text {
+    font-size: 13px;
+    color: var(--stone);
+    line-height: 1.9;
+  }
+
+  /* ボタン */
+  .btn-copy {
+    width: 100%;
+    padding: 15px;
+    border: none;
+    border-radius: 2px;
+    background: var(--ink);
+    color: var(--mist);
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 10px;
+    transition: background 0.25s, transform 0.1s;
+  }
+
+  .btn-copy:active { transform: scale(0.99); }
+  .btn-copy.done { background: var(--moss); }
+
+  .btn-map {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid var(--fog);
+    border-radius: 2px;
+    background: transparent;
+    color: var(--ink);
+    font-family: 'Noto Sans JP', sans-serif;
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: 0.05em;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+
+  .btn-map:hover { background: var(--fog); }
+
+  /* 成功メッセージ */
+  .success {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    font-size: 12px;
+    color: var(--moss);
+    margin-top: 0.75rem;
+    text-align: center;
+    letter-spacing: 0.03em;
+  }
+
+  .success.show { display: flex; }
+
+  /* ステップガイド */
+  .steps {
+    margin-top: 1.5rem;
+    padding: 1.25rem 1.5rem;
+    background: var(--paper);
+    border: 1px solid var(--fog);
+    border-radius: 2px;
+  }
+
+  .steps-title {
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: var(--stone);
+    margin-bottom: 1rem;
+  }
+
+  .step {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 0.85rem;
+  }
+
+  .step:last-child { margin-bottom: 0; }
+
+  .step-num {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: var(--mist);
+    font-size: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .step p {
+    font-size: 13px;
+    color: var(--ink);
+    line-height: 1.7;
+    font-weight: 300;
+  }
+
+  .step p span {
+    color: var(--stone);
+    font-size: 11px;
+  }
+
+  /* フッター */
+  .footer {
+    text-align: center;
+    margin-top: 2rem;
+    font-size: 11px;
+    color: var(--stone);
+    letter-spacing: 0.1em;
+  }
+
+  /* アニメーション */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .header  { animation: fadeUp 0.5s ease both; }
+  .card    { animation: fadeUp 0.5s 0.1s ease both; }
+  .steps   { animation: fadeUp 0.5s 0.2s ease both; }
+  .footer  { animation: fadeUp 0.5s 0.3s ease both; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <div class="header">
+    <p class="inn-name">静寂な森の宿　山しのぶ</p>
+    <h1>ご滞在ありがとう<br>ございました</h1>
+    <p>よろしければ、Googleマップへの<br>口コミ投稿をお願いできますか？</p>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f5f0e8" stroke-width="1.5"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <p>下の文章をコピーして、Googleマップの口コミ欄に<br>そのまま貼り付けてください</p>
+    </div>
+
+    <div class="card-body">
+      <p class="review-label">あなたの口コミ文</p>
+
+      <div class="review-box">
+        <p class="review-text" id="review-text"></p>
+      </div>
+
+      <button class="btn-copy" id="copy-btn" onclick="copyReview()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="13" height="13" rx="1"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        文章をコピーする
+      </button>
+
+      <a class="btn-map" id="map-link" href="#" target="_blank">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/><circle cx="12" cy="9" r="2.5"/></svg>
+        Googleマップへ投稿する
+      </a>
+
+      <div class="success" id="success-msg">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+        コピーしました。上のボタンでマップへ移動してください。
+      </div>
+    </div>
+  </div>
+
+  <div class="steps">
+    <p class="steps-title">投稿の手順</p>
+    <div class="step">
+      <div class="step-num">1</div>
+      <p>「文章をコピーする」をタップ<br><span>上の口コミ文がコピーされます</span></p>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <p>「Googleマップへ投稿する」をタップ<br><span>Googleマップの口コミ画面が開きます</span></p>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <p>星を選んでテキスト欄に長押しで貼り付け<br><span>「ペースト」をタップして送信してください</span></p>
+    </div>
+  </div>
+
+  <p class="footer">山しのぶ　熊本・阿蘇</p>
+
+</div>
+
+<script>
+  // URLパラメータから口コミ文とPlace IDを取得
+  const params = new URLSearchParams(window.location.search);
+  const reviewParam = params.get('review');
+  const placeId = params.get('place') || 'ChIJA_dmf4UwQTURUlnJjTtKhxw';
+
+  const reviewEl = document.getElementById('review-text');
+  const mapLink = document.getElementById('map-link');
+
+  // 口コミ文のセット
+  const defaultReview = `熊本・阿蘇の森の中にある静寂な宿「山しのぶ」に宿泊しました。\n自然の中の静かな環境で、心からゆったりできる時間でした。\n温かいおもてなしと丁寧なお料理が印象的でした。\nまたぜひ訪れたいと思います。`;
+
+  const reviewText = reviewParam ? decodeURIComponent(reviewParam) : defaultReview;
+  reviewEl.textContent = reviewText;
+
+  // Googleマップのリンクをセット
+  mapLink.href = `https://search.google.com/local/writereview?placeid=${placeId}`;
+
+  // コピー機能
+  function copyReview() {
+    const btn = document.getElementById('copy-btn');
+    const msg = document.getElementById('success-msg');
+
+    navigator.clipboard.writeText(reviewText).then(() => {
+      btn.classList.add('done');
+      btn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>コピー完了`;
+      msg.classList.add('show');
+
+      setTimeout(() => {
+        btn.classList.remove('done');
+        btn.innerHTML = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="13" height="13" rx="1"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>文章をコピーする`;
+        msg.classList.remove('show');
+      }, 5000);
+    }).catch(() => {
+      // フォールバック：選択状態にする
+      const range = document.createRange();
+      range.selectNodeContents(reviewEl);
+      window.getSelection().removeAllRanges();
+      window.getSelection().addRange(range);
+    });
+  }
+</script>
+
+</body>
+</html>
